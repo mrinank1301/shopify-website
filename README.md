@@ -58,9 +58,9 @@ npm run deploy       # Deploy to Shopify Oxygen
 
 ## Deployment
 
-The production bundle targets Shopify Oxygen and contains `dist/client` plus the Worker in `dist/server`. The GitHub Actions workflow validates pull requests and deploys `main` only after validation.
+The production bundle targets Shopify Oxygen and contains `dist/client` plus the Worker in `dist/server`. The Shopify-created GitHub Actions workflow at `.github/workflows/oxygen-deployment-1000186978.yml` deploys on pushes. It reads the Oxygen deployment token from the GitHub secret `OXYGEN_DEPLOYMENT_TOKEN_1000186978` and passes it to Shopify CLI as `SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN`.
 
-To enable deployment, create an Oxygen deployment token and add it to the GitHub `production` environment as `SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN`. Oxygen injects linked storefront variables at runtime. Preview the deployment and verify catalog, market, cart, checkout, login, and consent behavior before attaching a production domain.
+Oxygen injects linked storefront variables at runtime. Preview the deployment and verify catalog, market, cart, checkout, login, and consent behavior before attaching a production domain.
 
 ## Launch checklist
 
