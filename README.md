@@ -34,7 +34,7 @@ npm run dev
 
 The included `.env.example` selects `mock.shop`, so the storefront can render without credentials. Mock data supports catalog browsing and cart flows; Shopify hosted checkout and Customer Account login require a real store.
 
-When connected to a live store, the homepage also shows four clearly labeled visual demo cards after the real products while the catalog is being populated. These cards have no product page, variant, or checkout action. Set `SHOW_DEMO_PRODUCTS=0` in the Oxygen environment to hide them once the live catalog is ready. The public mock catalog used for local development does not get duplicate demo cards.
+When connected to a live store, the homepage also shows four clearly labeled demo products after the real products while the catalog is being populated. Each demo links to a sample detail page with a description and selectable presentation options. Demo prices and options are fictional; the samples have no Shopify inventory, cart, or checkout action. Set `SHOW_DEMO_PRODUCTS=0` in the Oxygen environment to hide them once the live catalog is ready. The public mock catalog used for local development does not get duplicate demo cards.
 
 ### Connect a Shopify store
 
