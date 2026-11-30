@@ -1,0 +1,5 @@
+.agents/**
+.claude/**
+*.generated.d.ts
+dist/**
+node_modules/**

@@ -132,6 +132,10 @@ export default [
       'react/no-array-index-key': 'warn',
       'react/prop-types': 'off',
       'react/react-in-jsx-scope': 'off',
+      'react/no-unknown-property': [
+        'error',
+        {ignore: ['closedby', 'commandfor', 'command']},
+      ],
     },
   },
   ...fixupConfigRules(
@@ -230,6 +234,9 @@ export default [
     files: ['**/*.test.*'],
     plugins: {
       jest,
+    },
+    settings: {
+      jest: {version: 29},
     },
     languageOptions: {
       globals: {
