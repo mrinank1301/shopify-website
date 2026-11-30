@@ -13,33 +13,55 @@ export type HomeHeroData = {
   description: string | null;
   image: HeroImage | null;
   to: string;
+  isDemoImage: boolean;
 };
 
 /**
- * Builds the homepage hero from the first collection passed in (the home query
- * requests the most recently updated one). Its title, description, and image
- * stay together, with its first product image as the image fallback. Without a
- * collection, the hero shows the shop name and links to the collections index.
+ * Builds the homepage hero from the most recently updated collection with an
+ * image. If every collection is missing imagery, it uses the newest collection
+ * as a text-only fallback. Without collections, the hero shows the shop name.
  */
 export function selectHomeHero(
   collections: readonly HeroCollection[],
   shopName: string,
+  demoImage: HeroImage | null = null,
 ): HomeHeroData {
-  const collection = collections[0];
+  const collection =
+    collections.find(
+      ({image, products}) =>
+        image || products.nodes.some((product) => product.featuredImage),
+    ) ?? collections[0];
   if (!collection) {
     return {
       heading: shopName,
       description: null,
-      image: null,
+      image: demoImage,
       to: '/collections',
+      isDemoImage: Boolean(demoImage),
+    };
+  }
+
+  const image =
+    collection.image ??
+    collection.products.nodes.find((product) => product.featuredImage)
+      ?.featuredImage ??
+    null;
+
+  if (!image && demoImage) {
+    return {
+      heading: 'Everyday essentials',
+      description: 'A sample storefront preview. Demo items are not for sale.',
+      image: demoImage,
+      to: '/collections',
+      isDemoImage: true,
     };
   }
 
   return {
     heading: collection.title,
     description: collection.description.trim() || null,
-    image:
-      collection.image ?? collection.products.nodes[0]?.featuredImage ?? null,
+    image,
     to: `/collections/${collection.handle}`,
+    isDemoImage: false,
   };
 }

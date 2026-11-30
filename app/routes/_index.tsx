@@ -12,8 +12,12 @@ import {
   PRODUCT_CARD_FRAGMENT,
   type ProductCardData,
 } from '~/components/ProductCard';
+import {DemoProductCard} from '~/components/DemoProductCard';
+import {DEMO_PRODUCTS} from '~/lib/demo-products';
 import {selectHomeHero} from '~/lib/home-hero';
+import {envContext} from '~/lib/env';
 import {storefrontClientContext} from '~/lib/storefront';
+import {shouldUseMockShop} from '~/lib/shop';
 import {
   FALLBACK_SHOP_NAME,
   formatPageTitle,
@@ -37,7 +41,7 @@ const HOME_QUERY = gql(
           ...CollectionCard
         }
       }
-      heroCollections: collections(first: 1, sortKey: UPDATED_AT, reverse: true) {
+      heroCollections: collections(first: 10, sortKey: UPDATED_AT, reverse: true) {
         nodes {
           title
           handle
@@ -74,7 +78,11 @@ export function meta({matches}: Route.MetaArgs) {
 
 export async function loader({context}: Route.LoaderArgs) {
   const storefrontClient = context.get(storefrontClientContext);
-  const {data} = await storefrontClient.graphql(HOME_QUERY);
+  const env = context.get(envContext);
+  const {data, errors} = await storefrontClient.graphql(HOME_QUERY);
+  if (errors?.length) {
+    console.error('Storefront API errors while loading the homepage:', errors);
+  }
 
   // New arrivals: the most recently created products (by creation date, not
   // publication date), newest first, in the order the Storefront API returns.
@@ -84,15 +92,28 @@ export async function loader({context}: Route.LoaderArgs) {
   // The hero features the most recently updated collection, independent of the
   // category list above.
   const heroCollections = data?.heroCollections.nodes ?? [];
+  const demoProducts =
+    env.SHOW_DEMO_PRODUCTS !== '0' && !shouldUseMockShop(env)
+      ? DEMO_PRODUCTS
+      : [];
 
   return {
     featuredProducts,
     featuredCollections,
     heroCollections,
+    demoProducts,
   };
 }
 
-function NewArrivals({products}: {products: readonly ProductCardData[]}) {
+function NewArrivals({
+  products,
+  demoProducts,
+}: {
+  products: readonly ProductCardData[];
+  demoProducts: typeof DEMO_PRODUCTS;
+}) {
+  if (products.length === 0 && demoProducts.length === 0) return null;
+
   return (
     <section
       className="bg-surface w-full pt-20 pb-12"
@@ -127,17 +148,20 @@ function NewArrivals({products}: {products: readonly ProductCardData[]}) {
         </Link>
       </div>
 
-      {products.length > 0 ? (
-        <div className="max-w-page px-margin mx-auto contain-paint">
-          <ul className="grid grid-cols-1 gap-x-1 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
-            {products.map((product) => (
-              <li key={product.handle}>
-                <ProductCard product={product} context="collection" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <div className="max-w-page px-margin mx-auto contain-paint">
+        <ul className="grid grid-cols-1 gap-x-1 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
+          {products.map((product) => (
+            <li key={product.handle}>
+              <ProductCard product={product} context="collection" />
+            </li>
+          ))}
+          {demoProducts.map((product) => (
+            <li key={product.id}>
+              <DemoProductCard product={product} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -174,12 +198,16 @@ export default function Home({loaderData}: Route.ComponentProps) {
   const hero = selectHomeHero(
     loaderData.heroCollections,
     rootData?.shopInfo.name ?? FALLBACK_SHOP_NAME,
+    loaderData.demoProducts[0]?.image ?? null,
   );
 
   return (
     <main className="flex-1" id="main-content" tabIndex={-1}>
       <HomeHero hero={hero} />
-      <NewArrivals products={loaderData.featuredProducts} />
+      <NewArrivals
+        products={loaderData.featuredProducts}
+        demoProducts={loaderData.demoProducts}
+      />
       <ShopByCategory collections={loaderData.featuredCollections} />
       <section className="bg-surface-secondary px-margin py-20 md:py-28">
         <div className="max-w-page mx-auto grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-end">

@@ -7,6 +7,7 @@ export type Env = {
   PUBLIC_STORE_DOMAIN?: string;
   PUBLIC_STOREFRONT_ID?: string;
   PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID?: string;
+  SHOW_DEMO_PRODUCTS?: string;
   SESSION_SECRET?: string;
   SHOP_ID?: string;
 };

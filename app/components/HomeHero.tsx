@@ -38,6 +38,11 @@ export function HomeHero({hero}: {hero: HomeHeroData}) {
         <div
           className={`max-w-page px-margin relative z-10 mx-auto flex flex-col items-start justify-end ${image ? 'text-interactive-text min-h-hero p-8 pb-12' : 'text-on-surface py-16 md:py-20'}`}
         >
+          {hero.isDemoImage ? (
+            <span className="text-on-surface-secondary mb-2 text-xs font-medium tracking-[0.16em] uppercase">
+              Demo preview
+            </span>
+          ) : null}
           <h1
             id="hero-heading"
             className="type-display max-w-2xl wrap-anywhere"
